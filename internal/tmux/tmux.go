@@ -12,31 +12,28 @@ import (
 
 type State struct {
 	Sessions      map[string]bool
-	Windows       map[string]bool // "session/window" → exists
-	Current       string          // empty outside tmux
+	Windows       map[string]bool   // "session/window" → exists
+	ActiveWindow  map[string]string // session → its current window
+	Bells         map[string]bool   // "session/window" and "session" → bell flag set
+	Current       string            // empty outside tmux
 	CurrentWindow string
 	Last          string
 }
 
 func LoadState() State {
 	ts := State{
-		Sessions: map[string]bool{},
-		Windows:  map[string]bool{},
+		Sessions:     map[string]bool{},
+		Windows:      map[string]bool{},
+		ActiveWindow: map[string]string{},
+		Bells:        map[string]bool{},
 	}
-	out, err := tmuxOutput("list-windows", "-a", "-F", "#{session_name}/#{window_name}")
+	out, err := tmuxOutput("list-windows", "-a", "-F", windowFormat)
 	if err != nil {
 		return ts
 	}
 	sc := bufio.NewScanner(bytes.NewReader(out))
 	for sc.Scan() {
-		entry := sc.Text()
-		if entry == "" {
-			continue
-		}
-		ts.Windows[entry] = true
-		if session, _, ok := strings.Cut(entry, "/"); ok {
-			ts.Sessions[session] = true
-		}
+		ts.addWindow(sc.Text())
 	}
 	if os.Getenv("TMUX") != "" {
 		if out, err := tmuxOutput("display-message", "-p", clientFormat); err == nil {
@@ -44,6 +41,29 @@ func LoadState() State {
 		}
 	}
 	return ts
+}
+
+const windowFormat = "#{window_active}#{window_bell_flag}#{session_name}/#{window_name}"
+
+// addWindow records one windowFormat line: two flag digits, then session/window.
+func (ts *State) addWindow(line string) {
+	if len(line) < 3 {
+		return
+	}
+	active, bell, entry := line[0] == '1', line[1] == '1', line[2:]
+	session, window, ok := strings.Cut(entry, "/")
+	if !ok {
+		return
+	}
+	ts.Windows[entry] = true
+	ts.Sessions[session] = true
+	if active {
+		ts.ActiveWindow[session] = window
+	}
+	if bell {
+		ts.Bells[entry] = true
+		ts.Bells[session] = true
+	}
 }
 
 const clientFormat = "#{session_name}\t#{window_name}\t#{client_last_session}"

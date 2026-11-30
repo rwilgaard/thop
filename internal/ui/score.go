@@ -99,14 +99,18 @@ func (m *model) rebuildFiltered() {
 	}
 }
 
+// sessionTier puts the previous window ahead of its session's flat row, so
+// the repo you left wins over the project holding it.
 func sessionTier(it baseItem) int {
 	switch {
 	case it.current:
-		return 2
-	case it.previous:
+		return 3
+	case it.previous && it.candidate.IsNested():
 		return 0
-	default:
+	case it.previous:
 		return 1
+	default:
+		return 2
 	}
 }
 

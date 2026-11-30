@@ -198,16 +198,25 @@ func (st styles) renderRow(row listRow, isCursor bool, o listOpts) string {
 	rightW := 0
 	var right string
 	if o.showActive && row.item.active {
-		label := st.activeLabel
+		dot, word := st.icons.Active, " open "
 		if row.item.current {
-			label = st.currentLabel
+			word = " current "
 		}
+		style := st.dimActive
 		if isCursor {
-			right = st.selectedActive.Render(label)
-		} else {
-			right = st.dimActive.Render(label)
+			style = st.selectedActive
 		}
-		rightW = lipgloss.Width(label)
+		if row.item.bell {
+			bell := st.bell
+			if isCursor {
+				bell = bell.Background(st.selected.GetBackground())
+			}
+			right = bell.Render(st.icons.Bell) + style.Render(word)
+			rightW = lipgloss.Width(st.icons.Bell + word)
+		} else {
+			right = style.Render(dot + word)
+			rightW = lipgloss.Width(dot + word)
+		}
 	}
 	fixedW := 1 + lipgloss.Width(glyph) + 1
 	nameW := o.width - 1 - fixedW - 1 - rightW

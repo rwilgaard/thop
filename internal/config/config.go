@@ -21,6 +21,7 @@ type Colors struct {
 	PromptColor       string `yaml:"prompt_color"`
 	MatchColor        string `yaml:"match_color"`
 	StatusActiveColor string `yaml:"status_active_color"`
+	BellColor         string `yaml:"bell_color"`
 	HelpKeyColor      string `yaml:"help_key_color"`
 	HelpDescColor     string `yaml:"help_desc_color"`
 }
@@ -36,6 +37,7 @@ type Icons struct {
 	Tmp       string `yaml:"tmp"`
 	Prompt    string `yaml:"prompt"`
 	Active    string `yaml:"active"`
+	Bell      string `yaml:"bell"`
 	Selected  string `yaml:"selected"`
 	Warning   string `yaml:"warning"`
 	Separator string `yaml:"separator"`
@@ -60,6 +62,7 @@ const (
 	defIconTmp       = "~"
 	defIconPrompt    = "❯"
 	defIconActive    = "●"
+	defIconBell      = ""
 	defIconSelected  = "✓"
 	defIconWarning   = "⚠"
 	defIconSeparator = "─"
@@ -78,6 +81,7 @@ func defaultConfig() Config {
 			ActiveColor:       ansiCode(lipgloss.BrightYellow),
 			PromptColor:       ansiCode(lipgloss.BrightYellow),
 			StatusActiveColor: ansiCode(lipgloss.BrightYellow),
+			BellColor:         ansiCode(lipgloss.BrightRed),
 		},
 		Icons: Icons{
 			Project:   defIconProject,
@@ -85,6 +89,7 @@ func defaultConfig() Config {
 			Tmp:       defIconTmp,
 			Prompt:    defIconPrompt,
 			Active:    defIconActive,
+			Bell:      defIconBell,
 			Selected:  defIconSelected,
 			Warning:   defIconWarning,
 			Separator: defIconSeparator,
@@ -150,6 +155,7 @@ paths:
 #   prompt_color: "11"     # search prompt glyph
 #   match_color: "11"           # fuzzy match highlight (default: prompt_color)
 #   status_active_color: "11" # mode badge background (Filter/Clone/…)
+#   bell_color: "9"            # bell indicator on open rows
 #   help_key_color: ""         # help key text (default: terminal bold)
 #   help_desc_color: ""        # help description text (default: terminal faint)
 
@@ -160,6 +166,7 @@ paths:
 #   tmp: "~"       # tmp project icon
 #   prompt: ">"    # search/input prompt glyph
 #   active: "*"    # open-session indicator
+#   bell: "!"      # replaces active when a window rang its bell
 #   selected: "x"  # multi-select check mark
 #   warning: "!"   # warning glyph
 #   separator: "-" # horizontal rule rune
@@ -259,6 +266,7 @@ func (c Colors) OrDefaults() Colors {
 		PromptColor:       orDefault(c.PromptColor, def.PromptColor),
 		MatchColor:        orDefault(c.MatchColor, def.MatchColor),
 		StatusActiveColor: orDefault(c.StatusActiveColor, def.StatusActiveColor),
+		BellColor:         orDefault(c.BellColor, def.BellColor),
 		HelpKeyColor:      orDefault(c.HelpKeyColor, def.HelpKeyColor),
 		HelpDescColor:     orDefault(c.HelpDescColor, def.HelpDescColor),
 	}
@@ -272,6 +280,7 @@ func (ic Icons) OrDefaults() Icons {
 		Tmp:       orDefault(ic.Tmp, def.Tmp),
 		Prompt:    orDefault(ic.Prompt, def.Prompt),
 		Active:    orDefault(ic.Active, def.Active),
+		Bell:      orDefault(ic.Bell, def.Bell),
 		Selected:  orDefault(ic.Selected, def.Selected),
 		Warning:   orDefault(ic.Warning, def.Warning),
 		Separator: orDefault(ic.Separator, def.Separator),

@@ -83,6 +83,7 @@ type baseItem struct {
 	active    bool
 	current   bool
 	previous  bool
+	bell      bool
 }
 
 type scoredItem struct {
@@ -305,6 +306,7 @@ func makeBaseItem(c candidates.Candidate, ts tmux.State) baseItem {
 		active:    candidates.Active(c, ts),
 		current:   candidates.Current(c, ts),
 		previous:  candidates.Previous(c, ts),
+		bell:      candidates.Bell(c, ts),
 	}
 }
 

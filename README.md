@@ -111,6 +111,7 @@ Colors default to your terminal palette. Override with terminal color numbers (`
 #   prompt_color: "11"
 #   match_color: ""       # defaults to prompt_color if unset
 #   status_active_color: "11"
+#   bell_color: "9"            # bell indicator on open rows
 #   help_key_color: ""
 #   help_desc_color: ""
 ```
@@ -157,6 +158,7 @@ Icons default to Nerd Font glyphs. Override any of them (use plain ASCII if your
 #   tmp: "~"       # tmp project icon
 #   prompt: ">"    # search/input prompt glyph
 #   active: "*"    # open-session indicator
+#   bell: "!"      # replaces active when a window rang its bell
 #   selected: "x"  # multi-select check mark
 #   warning: "!"   # warning glyph
 #   separator: "-" # horizontal rule rune
@@ -169,6 +171,8 @@ Terminals send `ctrl+i`, `ctrl+m` and `ctrl+[` as `tab`, `enter` and `esc`, so t
 ## How it works
 
 **Sessions and windows** — Projects open as sessions. Git repos inside a project open as windows in that session, with the session root set to the project directory so new windows land there by default.
+
+**Bells** — Open rows show a bell instead of the open dot when a window rang its bell (`monitor-bell`, on by default). A project row lights up if any window in its session did. tmux clears the flag once you visit the window.
 
 **Same name in two roots** — If `~/code/app` and `~/work/app` both exist, the picker shows each with its root and the sessions are named `app@code` and `app@work`. Unique names keep a plain session name.
 

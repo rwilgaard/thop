@@ -172,7 +172,10 @@ func TestLoadTmp_missingDir(t *testing.T) {
 }
 
 func TestCurrentPrevious(t *testing.T) {
-	ts := tmux.State{Current: "group", CurrentWindow: "api", Last: "foo_bar"}
+	ts := tmux.State{
+		Current: "group", CurrentWindow: "api", Last: "foo_bar",
+		ActiveWindow: map[string]string{"group": "api", "foo_bar": "x"},
+	}
 	tests := []struct {
 		name              string
 		c                 Candidate
@@ -182,7 +185,8 @@ func TestCurrentPrevious(t *testing.T) {
 		{"current window", Candidate{AbsPath: "/r/group/api", RelPath: "group/api"}, true, false},
 		{"other window in current session", Candidate{AbsPath: "/r/group/web", RelPath: "group/web"}, false, false},
 		{"last session", Candidate{AbsPath: "/r/foo.bar", RelPath: "foo.bar"}, false, true},
-		{"window in last session", Candidate{AbsPath: "/r/foo.bar/x", RelPath: "foo.bar/x"}, false, false},
+		{"active window in last session", Candidate{AbsPath: "/r/foo.bar/x", RelPath: "foo.bar/x"}, false, true},
+		{"other window in last session", Candidate{AbsPath: "/r/foo.bar/y", RelPath: "foo.bar/y"}, false, false},
 		{"unrelated", Candidate{AbsPath: "/r/other", RelPath: "other"}, false, false},
 	}
 	for _, tt := range tests {
@@ -283,4 +287,25 @@ func TestResolve(t *testing.T) {
 			t.Errorf("second Resolve changed the result")
 		}
 	})
+}
+
+func TestBell(t *testing.T) {
+	ts := tmux.State{Bells: map[string]bool{"group/api": true, "group": true}}
+	tests := []struct {
+		name string
+		c    Candidate
+		want bool
+	}{
+		{"window rang", Candidate{AbsPath: "/r/group/api", RelPath: "group/api"}, true},
+		{"sibling window", Candidate{AbsPath: "/r/group/web", RelPath: "group/web"}, false},
+		{"session of window", Candidate{AbsPath: "/r/group", RelPath: "group"}, true},
+		{"quiet session", Candidate{AbsPath: "/r/other", RelPath: "other"}, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := Bell(tt.c, ts); got != tt.want {
+				t.Errorf("Bell = %v, want %v", got, tt.want)
+			}
+		})
+	}
 }

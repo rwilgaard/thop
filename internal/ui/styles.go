@@ -15,9 +15,7 @@ const leftPad = " "
 // Built once in newModel — no package-level render state, so any model
 // (including test-constructed ones) renders correctly.
 type styles struct {
-	icons        config.Icons
-	activeLabel  string // icons.Active + " open "
-	currentLabel string
+	icons config.Icons
 
 	sep            lipgloss.Style
 	prompt         lipgloss.Style
@@ -26,6 +24,7 @@ type styles struct {
 	statusPill     lipgloss.Style
 	filterActive   lipgloss.Style
 	dimActive      lipgloss.Style
+	bell           lipgloss.Style
 	tmpName        lipgloss.Style
 	match          lipgloss.Style
 	helpKey        lipgloss.Style
@@ -39,8 +38,6 @@ func newStyles(cfg config.Config) styles {
 	// this for the real path, making it a no-op there.
 	c := cfg.Colors.OrDefaults()
 	st := styles{icons: cfg.Icons.OrDefaults()}
-	st.activeLabel = st.icons.Active + " open "
-	st.currentLabel = st.icons.Active + " current "
 	st.sep = lipgloss.NewStyle().Faint(true)
 	st.prompt = lipgloss.NewStyle().Foreground(lipgloss.Color(c.PromptColor)).Bold(true)
 	st.selected = lipgloss.NewStyle().Background(lipgloss.Color(c.SelectionBg)).Foreground(lipgloss.Color(c.SelectionFg)).Bold(true)
@@ -48,6 +45,7 @@ func newStyles(cfg config.Config) styles {
 	st.statusPill = lipgloss.NewStyle().Background(lipgloss.Color(c.StatusActiveColor)).Foreground(lipgloss.Black).Bold(true)
 	st.filterActive = lipgloss.NewStyle().Foreground(lipgloss.Color(c.SelectionFg)).Bold(true)
 	st.dimActive = lipgloss.NewStyle().Foreground(lipgloss.Color(c.ActiveColor))
+	st.bell = lipgloss.NewStyle().Foreground(lipgloss.Color(c.BellColor)).Bold(true)
 	st.dialogBorder = lipgloss.NewStyle().Foreground(lipgloss.Color(c.PromptColor))
 	st.tmpName = lipgloss.NewStyle().Foreground(lipgloss.Magenta)
 	match := c.MatchColor

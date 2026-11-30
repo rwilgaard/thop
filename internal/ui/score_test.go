@@ -163,3 +163,49 @@ func TestRebuildFiltered_sessionOrder(t *testing.T) {
 		t.Errorf("query: got %v, want here first", got)
 	}
 }
+
+func TestRebuildFiltered_previousWindowBeatsProject(t *testing.T) {
+	ts := tmux.State{
+		Sessions:     map[string]bool{"group": true},
+		Windows:      map[string]bool{"group/repo": true},
+		ActiveWindow: map[string]string{"group": "repo"},
+		Current:      "here",
+		Last:         "group",
+	}
+	cs := []cand.Candidate{
+		{AbsPath: "/p/group", RelPath: "group"},
+		{AbsPath: "/p/group/repo", RelPath: "group/repo", IsRepo: true},
+		{AbsPath: "/p/top", RelPath: "top"},
+	}
+	scores := map[string]float64{"/p/group": 9, "/p/top": 5, "/p/group/repo": 1}
+	m := newModel(cs, scores, ts, false, config.Config{}, false)
+	var got []string
+	for _, it := range m.filtered {
+		got = append(got, it.base.candidate.RelPath)
+	}
+	if want := "group/repo,group,top"; strings.Join(got, ",") != want {
+		t.Errorf("got %v, want %v", got, want)
+	}
+}
+
+func TestView_bell(t *testing.T) {
+	ts := tmux.State{
+		Sessions: map[string]bool{"loud": true, "quiet": true},
+		Bells:    map[string]bool{"loud": true},
+	}
+	cs := []cand.Candidate{
+		{AbsPath: "/p/loud", RelPath: "loud"},
+		{AbsPath: "/p/quiet", RelPath: "quiet"},
+	}
+	cfg := config.Config{Icons: config.Icons{Bell: "B", Active: "A"}}
+	m := sized(newModel(cs, nil, ts, false, cfg, false), 60, 10)
+	out := plain(m)
+	for _, line := range strings.Split(out, "\n") {
+		switch {
+		case strings.Contains(line, "loud") && !strings.Contains(line, "B open"):
+			t.Errorf("loud row missing bell: %q", line)
+		case strings.Contains(line, "quiet") && !strings.Contains(line, "A open"):
+			t.Errorf("quiet row missing dot: %q", line)
+		}
+	}
+}
