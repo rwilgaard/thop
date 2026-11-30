@@ -57,3 +57,25 @@ func TestParseClient(t *testing.T) {
 		})
 	}
 }
+
+func TestAddWindow(t *testing.T) {
+	ts := State{Sessions: map[string]bool{}, Windows: map[string]bool{}, ActiveWindow: map[string]string{}, Bells: map[string]bool{}}
+	for _, line := range []string{"10grp/api", "01grp/web", "00solo/zsh", "11solo/vim.x", "", "1"} {
+		ts.addWindow(line)
+	}
+	if !ts.Windows["grp/web"] || !ts.Sessions["solo"] {
+		t.Errorf("windows/sessions not recorded: %v %v", ts.Windows, ts.Sessions)
+	}
+	if ts.ActiveWindow["grp"] != "api" || ts.ActiveWindow["solo"] != "vim.x" {
+		t.Errorf("ActiveWindow = %v", ts.ActiveWindow)
+	}
+	want := map[string]bool{"grp/web": true, "grp": true, "solo/vim.x": true, "solo": true}
+	if len(ts.Bells) != len(want) {
+		t.Errorf("Bells = %v, want %v", ts.Bells, want)
+	}
+	for k := range want {
+		if !ts.Bells[k] {
+			t.Errorf("Bells missing %q", k)
+		}
+	}
+}

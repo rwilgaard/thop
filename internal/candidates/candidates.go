@@ -241,6 +241,11 @@ func readCache(cacheFile string, roots []string) ([]Candidate, error) {
 	return out, sc.Err()
 }
 
+// IsNested reports whether c opens as a window inside its parent's session.
+func (c Candidate) IsNested() bool {
+	return strings.Contains(c.RelPath, "/")
+}
+
 // Target returns the tmux session c opens in; window is empty for flat candidates.
 func Target(c Candidate) (session, window string) {
 	parent, _, isNested := strings.Cut(c.RelPath, "/")
@@ -271,9 +276,23 @@ func Current(c Candidate, ts tmux.State) bool {
 	return window == "" || window == ts.CurrentWindow
 }
 
+// Previous reports whether c is the client's last session, or for a nested
+// candidate, that session's current window.
 func Previous(c Candidate, ts tmux.State) bool {
 	session, window := Target(c)
-	return ts.Last != "" && window == "" && session == ts.Last
+	if ts.Last == "" || session != ts.Last {
+		return false
+	}
+	return window == "" || window == ts.ActiveWindow[session]
+}
+
+// Bell reports whether c's window, or any window of a flat c's session, rang.
+func Bell(c Candidate, ts tmux.State) bool {
+	session, window := Target(c)
+	if window != "" {
+		return ts.Bells[session+"/"+window]
+	}
+	return ts.Bells[session]
 }
 
 func ValidName(s string) bool {
